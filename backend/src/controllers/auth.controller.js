@@ -1,6 +1,6 @@
-import { registerSchema } from "../validators/auth.validator";
-import { registerUser } from "../services/auth.service";
-import { success } from "zod";
+import { registerSchema } from "../validators/auth.validator.js";
+import { registerUser } from "../services/auth.service.js";
+import { loginUser } from "../services/auth.service.js";
 
 export const register = async(req, res)=>{
 
@@ -30,4 +30,30 @@ catch(error){
         message: error.statusCode ?error.message : "Internal Server error"
     })
 }
+}
+
+export const login = async(req, res)=>{
+    try {
+        const{email,password} = req.body
+
+        if(!email||!password){
+            return res.status(400).json({
+                success:false,
+                message:"Email and password is required"
+            })
+        }
+
+        const result = await loginUser({email,password})
+
+        return res.status(200).jaon({
+            success:true,
+            message:"Login successfull",
+            data:result
+        })
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message:error.message
+        })
+    }
 }
